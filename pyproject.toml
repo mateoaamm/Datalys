@@ -1,0 +1,46 @@
+[project]
+name = "datalys"
+version = "0.1.0"
+description = "Analiza tablas (Excel/CSV) y genera dashboard, insights con IA y reporte PDF corporativo."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+    "matplotlib>=3.8",
+    "jinja2>=3.1",
+    "weasyprint>=62",
+    "xlsxwriter>=3.2",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+    "anthropic>=0.40",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.5", "mypy>=1.10"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["sample_data"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "C4"]
+ignore = ["B008", "UP042"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/main.py"]

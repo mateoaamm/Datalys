@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Datalys — Analisis de datos</title>
+<style>
+  :root {
+    --navy: #1E3A5F;
+    --navy-700: #15293f;
+    --blue: #3B82C4;
+    --ink: #1f2937;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(150deg, var(--navy), var(--navy-700));
+    color: #fff; padding: 22px 18px; padding-top: max(22px, env(safe-area-inset-top));
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 28px; height: 28px; border: 2.5px solid var(--blue); border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .mark::after { content: ""; width: 9px; height: 9px; background: var(--blue); border-radius: 50%; }
+  .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: .02em; }
+  header p { color: #aac4de; font-size: 13px; margin-top: 6px; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 18px; }
+
+  .drop {
+    background: var(--card); border: 2px dashed #c3cedb; border-radius: 16px;
+    padding: 32px 20px; text-align: center; cursor: pointer; transition: .15s;
+  }
+  .drop:hover, .drop.over { border-color: var(--blue); background: #f0f6fc; }
+  .drop .icon { font-size: 30px; }
+  .drop h2 { font-size: 16px; margin: 10px 0 4px; color: var(--navy); }
+  .drop p { color: var(--muted); font-size: 13px; }
+  .drop .hint { margin-top: 10px; font-size: 12px; color: #94a3b8; }
+  input[type=file] { display: none; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--navy); color: #fff; border: 0; border-radius: 11px;
+    padding: 12px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
+    text-decoration: none; transition: .15s;
+  }
+  .btn:hover { background: var(--navy-700); }
+  .btn.alt { background: var(--blue); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1px solid var(--line); }
+
+  .loading { text-align: center; padding: 40px 0; color: var(--muted); }
+  .spinner {
+    width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--blue);
+    border-radius: 50%; margin: 0 auto 14px; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .err {
+    background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+    padding: 12px 14px; border-radius: 11px; font-size: 14px; margin-top: 14px;
+  }
+
+  .hidden { display: none; }
+  section.block { margin-top: 18px; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .18em; color: var(--blue); text-transform: uppercase; }
+  .block h3 { font-size: 17px; color: var(--navy); margin: 2px 0 12px; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .stat .n { font-size: 24px; font-weight: 800; color: var(--navy); }
+  .stat .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .panel.prose { text-align: justify; color: #334155; font-size: 14px; }
+
+  .insight { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+  .insight:last-child { border-bottom: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex: none; background: var(--blue); }
+  .dot.warning { background: #f59e0b; } .dot.notice { background: #eab308; }
+  .insight b { color: var(--navy); }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 9px 11px; font-size: 11px; text-transform: uppercase; white-space: nowrap; }
+  td { padding: 8px 11px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .tag { background: #e7eff8; color: var(--navy); border-radius: 5px; padding: 1px 7px; font-size: 11px; font-weight: 600; }
+
+  .charts { display: grid; gap: 14px; }
+  .chart { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .chart img { width: 100%; border-radius: 6px; display: block; }
+
+  .downloads { display: flex; gap: 10px; flex-wrap: wrap; }
+  footer { text-align: center; color: #94a3b8; font-size: 12px; padding: 24px; }
+
+  @media (min-width: 600px) { .cards { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="mark"></span>
+    <h1>Datalys</h1>
+  </div>
+  <p>Sube una tabla y obten un dashboard, insights e informe profesional.</p>
+</header>
+
+<main>
+  <!-- Carga -->
+  <div id="uploader">
+    <label class="drop" id="drop">
+      <div class="icon">📊</div>
+      <h2>Sube tu archivo</h2>
+      <p>Excel (.xlsx) o CSV. Toca para elegir o arrastra aqui.</p>
+      <div class="hint">Maximo 10 MB · hasta 50.000 filas</div>
+      <input type="file" id="file" accept=".xlsx,.xls,.csv,.tsv" />
+    </label>
+    <div id="error" class="err hidden"></div>
+  </div>
+
+  <!-- Cargando -->
+  <div id="loading" class="loading hidden">
+    <div class="spinner"></div>
+    <div id="loadingMsg">Analizando tu tabla…</div>
+  </div>
+
+  <!-- Resultados -->
+  <div id="results" class="hidden">
+    <section class="block">
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section class="block">
+      <p class="eyebrow">Resumen ejecutivo</p>
+      <h3 id="sourceName"></h3>
+      <div class="panel prose" id="summary"></div>
+    </section>
+
+    <section class="block">
+      <p class="eyebrow">Hallazgos</p>
+      <h3>Insights principales</h3>
+      <div class="panel" id="insights"></div>
+    </section>
+
+    <section class="block">
+      <p class="eyebrow">Estructura</p>
+      <h3>Perfil de columnas</h3>
+      <div class="table-wrap"><table id="profile"></table></div>
+    </section>
+
+    <section class="block">
+      <p class="eyebrow">Dashboard</p>
+      <h3>Visualizaciones</h3>
+      <div class="charts" id="charts"></div>
+    </section>
+
+    <section class="block">
+      <p class="eyebrow">Descargas</p>
+      <h3>Entregables</h3>
+      <div class="downloads">
+        <a class="btn" id="dlPdf" target="_blank">📄 Informe PDF</a>
+        <a class="btn alt" id="dlXlsx" target="_blank">📈 Datos en Excel</a>
+        <button class="btn ghost" onclick="reset()">Analizar otro</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>Datalys v0.1 · Las cifras provienen del procesamiento directo; la redaccion es asistida.</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const drop = $("drop"), fileInput = $("file");
+
+  ["dragover","dragenter"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", ev => { if (ev.dataTransfer.files.length) upload(ev.dataTransfer.files[0]); });
+  fileInput.addEventListener("change", () => { if (fileInput.files.length) upload(fileInput.files[0]); });
+
+  function show(el) { el.classList.remove("hidden"); }
+  function hide(el) { el.classList.add("hidden"); }
+
+  async function upload(file) {
+    hide($("error")); hide($("uploader")); hide($("results")); show($("loading"));
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/analyze", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "No se pudo procesar el archivo.");
+      render(data);
+    } catch (err) {
+      hide($("loading")); show($("uploader"));
+      $("error").textContent = err.message;
+      show($("error"));
+    }
+  }
+
+  function render(d) {
+    hide($("loading"));
+    const c = d.cleaning;
+    $("cards").innerHTML = [
+      ["Registros", d.rows.toLocaleString()],
+      ["Columnas", d.cols],
+      ["Duplicados", c.duplicates_removed],
+      ["Con faltantes", Object.keys(c.columns_with_nulls).length],
+    ].map(([l, n]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+    $("sourceName").textContent = d.source;
+    $("summary").textContent = d.narrative.summary;
+
+    $("insights").innerHTML = d.insights.map(i =>
+      `<div class="insight"><span class="dot ${i.severity}"></span><div><b>${i.title}.</b> ${i.detail}</div></div>`
+    ).join("") || "<p style='color:var(--muted)'>Sin hallazgos destacables.</p>";
+
+    const rows = d.columns.map(c =>
+      `<tr><td>${c.name}</td><td><span class="tag">${c.kind}</span></td><td>${c.non_null}</td><td>${c.null_pct}%</td><td>${c.unique}</td></tr>`
+    ).join("");
+    $("profile").innerHTML = `<thead><tr><th>Columna</th><th>Tipo</th><th>No nulos</th><th>% nulos</th><th>Unicos</th></tr></thead><tbody>${rows}</tbody>`;
+
+    $("charts").innerHTML = d.charts.map(ch =>
+      `<div class="chart"><img src="${ch.url}" alt="${ch.title}" loading="lazy" /></div>`
+    ).join("") || "<p style='color:var(--muted)'>No se generaron graficos.</p>";
+
+    $("dlPdf").href = d.downloads.pdf;
+    $("dlXlsx").href = d.downloads.excel;
+    show($("results"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function reset() {
+    fileInput.value = "";
+    hide($("results")); hide($("error")); show($("uploader"));
+  }
+</script>
+</body>
+</html>

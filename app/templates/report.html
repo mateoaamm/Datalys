@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <style>{{ css }}</style>
+</head>
+<body>
+
+  <!-- PORTADA -->
+  <section class="cover">
+    <div class="cover-mark"></div>
+    <p class="cover-brand">{{ brand }}</p>
+    <h1 class="cover-title">Informe de Analisis de Datos</h1>
+    <p class="cover-source">{{ facts.source_name }}</p>
+    <div class="cover-meta">
+      <span>{{ facts.n_rows }} registros &middot; {{ facts.n_cols }} columnas</span>
+      <span>Generado el {{ generated_at }}</span>
+    </div>
+  </section>
+
+  <!-- INDICE -->
+  <section class="page">
+    <h2 class="section-title">Contenido</h2>
+    <ol class="toc">
+      <li>Resumen ejecutivo</li>
+      <li>Calidad y depuracion de datos</li>
+      <li>Perfil de columnas</li>
+      <li>Visualizaciones</li>
+      <li>Conclusiones</li>
+    </ol>
+  </section>
+
+  <!-- 1. RESUMEN EJECUTIVO -->
+  <section class="page">
+    <p class="eyebrow">01</p>
+    <h2 class="section-title">Resumen ejecutivo</h2>
+    <p class="prose">{{ narrative.summary }}</p>
+  </section>
+
+  <!-- 2. CALIDAD Y DEPURACION -->
+  <section class="page">
+    <p class="eyebrow">02</p>
+    <h2 class="section-title">Calidad y depuracion de datos</h2>
+    <table class="kv">
+      <tr><th>Registros originales</th><td>{{ facts.cleaning.rows_before }}</td></tr>
+      <tr><th>Registros tras depuracion</th><td>{{ facts.cleaning.rows_after }}</td></tr>
+      <tr><th>Duplicados eliminados</th><td>{{ facts.cleaning.duplicates_removed }}</td></tr>
+      <tr><th>Columnas con faltantes</th><td>{{ facts.cleaning.columns_with_nulls|length }}</td></tr>
+      <tr><th>Columnas con atipicos</th><td>{{ facts.cleaning.outliers_flagged|length }}</td></tr>
+    </table>
+    {% if facts.cleaning.notes %}
+    <ul class="notes">
+      {% for note in facts.cleaning.notes %}<li>{{ note }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <!-- 3. PERFIL DE COLUMNAS -->
+  <section class="page">
+    <p class="eyebrow">03</p>
+    <h2 class="section-title">Perfil de columnas</h2>
+    <table class="data">
+      <thead>
+        <tr><th>Columna</th><th>Tipo</th><th>No nulos</th><th>% nulos</th><th>Unicos</th></tr>
+      </thead>
+      <tbody>
+        {% for c in facts.columns %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td><span class="tag">{{ c.kind.value }}</span></td>
+          <td>{{ c.non_null }}</td>
+          <td>{{ "%.1f"|format(c.null_pct) }}%</td>
+          <td>{{ c.unique }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4. VISUALIZACIONES -->
+  {% if charts %}
+  <section class="page">
+    <p class="eyebrow">04</p>
+    <h2 class="section-title">Visualizaciones</h2>
+    {% for chart in charts %}
+    <figure class="chart">
+      <img src="{{ chart.img }}" alt="{{ chart.title }}" />
+      <figcaption>{{ chart.title }}</figcaption>
+    </figure>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <!-- 5. CONCLUSIONES -->
+  <section class="page">
+    <p class="eyebrow">05</p>
+    <h2 class="section-title">Conclusiones</h2>
+    <ul class="conclusions">
+      {% for c in narrative.conclusions %}<li>{{ c }}</li>{% endfor %}
+    </ul>
+    <p class="footer-note">
+      Informe generado automaticamente por {{ brand }}. Las cifras provienen del
+      procesamiento directo de la fuente; la redaccion es asistida.
+    </p>
+  </section>
+
+</body>
+</html>
